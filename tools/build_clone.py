@@ -128,6 +128,18 @@ html = re.sub(r'(--url[A-Za-z0-9]*:\s*url\()assets/', r'\1', html)
 html = re.sub(r'href="/(?!/)', f'href="https://{HOST}/', html)
 html = re.sub(r'action="/(?!/)', f'action="https://{HOST}/', html)
 
+# This copy is hosted publicly (GitHub Pages): keep it out of search results and
+# label it clearly so nobody mistakes it for the company's official website.
+html = html.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+DEMO_NOTICE = (
+    '<div class="demo-notice" style="background:#fff4c2;color:#3d3400;font:13px/1.4 system-ui,sans-serif;'
+    'text-align:center;padding:6px 12px;border-bottom:1px solid #e6d784;position:relative;z-index:30;">'
+    'Prototype for discussion only &mdash; not the official ECH Modular Homes website. '
+    f'Visit <a href="https://{HOST}/" style="color:inherit;text-decoration:underline;">{HOST}</a>.'
+    '</div>'
+)
+html = re.sub(r'(<body\b[^>]*>)', lambda m: m.group(1) + '\n' + DEMO_NOTICE, html, count=1)
+
 with open(os.path.join(OUT, PAGE), 'w', encoding='utf-8') as f:
     f.write(html)
 print('assets downloaded:', sum(1 for v in cache.values() if v))
