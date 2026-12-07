@@ -128,6 +128,13 @@ html = re.sub(r'(--url[A-Za-z0-9]*:\s*url\()assets/', r'\1', html)
 html = re.sub(r'href="/(?!/)', f'href="https://{HOST}/', html)
 html = re.sub(r'action="/(?!/)', f'action="https://{HOST}/', html)
 
+# The account icon opens the client portal prototype instead of Shopify's
+# customer login, and is shown on mobile too (the theme hides it there).
+ACCOUNT_OLD = f'class="site-nav__link site-nav__link--icon medium-down--hide" href="https://{HOST}/account"'
+assert html.count(ACCOUNT_OLD) == 1, 'account link not found'
+html = html.replace(ACCOUNT_OLD, 'class="site-nav__link site-nav__link--icon" href="portal/" title="My Home: client portal"')
+html = re.sub(r'(href="portal/"[^>]*>.*?<span class="icon__fallback-text">)\s*Log in\s*(</span>)', r'\1My Home portal\2', html, count=1, flags=re.S)
+
 # This copy is hosted publicly (GitHub Pages): keep it out of search results and
 # label it clearly so nobody mistakes it for the company's official website.
 html = html.replace('<head>', '<head>\n<meta name="robots" content="noindex, nofollow">', 1)

@@ -1,6 +1,6 @@
 # ECH Modular Homes: plan for an end-to-end client portal
 
-*Interview prototype proposal, December 2026. I've noted where legal and regulatory points still need to be confirmed with ECH's lawyers and the regulators.*
+*Interview prototype proposal, December 2026. Sections 8–12 use ECH's Product & Price Guide (Nov 2026) and describe the working prototype. I've noted where legal, regulatory and accounting points still need to be confirmed with ECH's lawyers, accountant and the regulators.*
 
 ---
 
@@ -189,18 +189,142 @@ The customer or ECH raises a change. ECH prices it and shows the time impact. Th
 
 ---
 
-## 8. What I'll demo
+## 8. ECH's own process, from the Product & Price Guide (Nov 2026)
 
-The cloned homepage at `https://iamarasinghe96.github.io/emh/`. The account icon will open a **prototype** portal:
-- A sign-in screen: a demo only, with no real accounts and no data collected
-- A sample job, "The Weston, Lavington NSW":
-  - Modular stage timeline with photos
-  - Next payment, shown with the anti-fraud bank-details notice
-  - A variation waiting for approval
-  - Documents
-  - An AI-drafted weekly update
+The prototype now follows ECH's published process rather than a generic build. The guide sets out eight steps:
+
+| Step | What happens | In the prototype |
+|---|---|---|
+| 1. Talk to us | Enquiry, showroom visit, design chosen | Customer fills in the "Start your home" form, or sales enters it after the visit |
+| 2. Engage ECH | **Non-Domestic Works Request (NDWR), $10,000 incl. GST.** Covers drawings, site plan and the approval work | Sales issues the NDWR, the customer signs it in the portal, and the $10k invoice is raised automatically |
+| 3. Approvals | Site plan, energy rating, soil test, survey, legal point of discharge, BAL, planning, finance | A checklist per job. Each item has an owner (ECH or customer) and a "must be done before" gate. Third-party costs are billed to the customer at cost |
+| 4. Contract & estimate | Versioned estimate, then the building contract | Estimate v1 → change request → v2 → accept. The contract can't be issued while any blocking check is open |
+| 5. Factory build | Steel frame, fit-out, quality check | Stages with photos, planned vs forecast dates |
+| 6. Shipping & delivery | Shipped to an Australian port, 100% transit insured, road transport to site | "Shipped" and "Landed" stages. Footings run in parallel |
+| 7. Installation | Craned onto footings, joined, services, decks | Lock-up, practical completion |
+| 8. Handover | Occupancy certificate, keys, warranty | Handover pack, defects, 6-year (major) / 2-year (other) statutory warranty, optional 10-year structural warranty ($5,000) |
+
+**Products and prices** come straight from the guide: all 11 designs (The Ascot, Getaway, Weston, Outback, Gavidi, Daly, Hurley, Hudson, Jimmy, Dallas, Darling) with Home Only, Home & Install and Module Only prices. Extras not priced in the guide (deck, verandah, split system and so on) are marked as demo prices.
+
+**Christmas Bonus** (from the website terms): NDWR signed and $10k paid between 1 and 24 December 2026 earns up to $5,000 off eligible extras. The system checks this when the payment is recorded, so nobody has to track it in a spreadsheet.
 
 ---
+
+## 9. Contract types, payment schedules and revenue
+
+Each job has a **contract type**. It decides three things: the payment schedule, the statutory gates, and how revenue is recognised.
+
+| Contract type | Payment schedule (from the guide) | Gates | Revenue method (proposed) |
+|---|---|---|---|
+| **Home & Install, NSW** | Deposit 10% · Footings 30% · Lock-up 30% · Practical completion 25% · Occupancy certificate 5% | Deposit ≤ 10%. HBCF insurance certificate before any money. Permit before footings | **Over time**, output method: factory complete 40%, footings 10%, landed 10%, lock-up 20%, PC 15%, OC 5% |
+| **Home & Install, VIC** | Deposit 5% · Footings 35% · Lock-up 30% · PC 25% · Final 5% | Deposit ≤ 5%. Domestic building insurance before deposit | Over time, same weights |
+| **Module Only** | Deposit 30% · Factory complete 60% · Landed in Australia 10% | No home building insurance (no domestic building work in Australia; to confirm) | **Point in time**: 100% when control passes at the port ("Landed") |
+
+**Billing and revenue are deliberately separate (AASB 15).**
+
+- *Billing* follows the contract's payment schedule. A claim becomes "ready" only when its stage is verified, and the system won't let Accounts raise it early.
+- *Revenue* follows performance. When the PM completes a stage, a revenue item becomes available and Accounts recognises it with one click. The system posts the journal.
+- The difference sits in a **contract asset** (earned, not yet billed) or **contract liability** (billed ahead of the work). Each job and the Finance page show this as a WIP schedule.
+- The NDWR is treated as a separate service. Its revenue is recognised when drawings are done and planning is lodged.
+- Every invoice, payment and revenue entry posts a **double-entry journal**: accounts receivable, bank, GST payable, contract balance, revenue (build), revenue (NDWR) and site-cost disbursements. The trial balance always ties. Journals export to CSV for Xero or MYOB.
+- When a contract is issued, its schedule and revenue weights are **copied into the contract**. Changing the settings later never changes a signed contract.
+
+> These revenue rules are a proposal for ECH's accountant to confirm. The questions in section 12 are the ones that decide it.
+
+---
+
+## 10. The staff portal: ECH's own CRM, build tracker and accounts
+
+Staff work at `/staff/`. It isn't linked from the public site, and in production it would sit behind Microsoft 365 or Google single sign-on with MFA.
+
+| Role | Sees in "My work" | Can do | Can't do |
+|---|---|---|---|
+| **Sales** (Emma Walsh) | New enquiries, estimates to send, contracts to issue | Issue NDWR, build and send estimates, issue contracts, raise variations | Record payments, complete stages |
+| **Project manager** (Dan Kelly) | Next stages, checks in progress, AI updates to approve, defects | Update checks, complete stages with photos, move forecast dates with a reason, price variations, publish updates | Issue invoices, recognise revenue |
+| **Accounts** (Raj Patel) | Claims ready to issue, payments to match, revenue to recognise, site costs to bill | Issue claims, record payments and send receipts, recognise revenue, bill site costs at cost, export journals | Complete stages (the person who verifies the work isn't the person who bills it) |
+| **Admin / operations** (Olivia Grant) | Contracts to countersign | Countersign, edit contract types and the price list, reset the demo | — |
+
+(Staff and customer names in the demo are fictional.)
+
+**What the staff portal replaces:**
+
+- **CRM:** customers, enquiries, pipeline board (one column per step), messages, outbox log.
+- **Build tracking:** approvals checklist with gates, stages with photos and forecasts, variations, AI weekly updates, defects.
+- **Accounting:** progress claims, tax invoices, receipts, revenue recognition, WIP, receivables ageing, trial balance and journal.
+
+**The accounts example the interviewer gave:**
+
+1. The PM marks "Lock-up" complete with photos.
+2. Raj's queue shows "Ready to claim: Lock-up stage, $100,755".
+3. Raj clicks **Issue claim**. The tax invoice appears in the customer's portal, and the customer gets a notification with no link and no amount.
+4. The customer pays and taps "I've paid".
+5. Raj matches the bank line and clicks **Record payment**. A receipt is issued to the customer automatically.
+6. Raj clicks **Recognise** for the lock-up revenue item, and the journal posts.
+
+Every one of these steps is in the job's audit log.
+
+**Controls built in:**
+
+- Segregation of duties, enforced by role.
+- Statutory caps are checked when contract types are edited. For example, a 15% NSW deposit is rejected.
+- The insurance gate before any deposit, and the permit gate before footings.
+- E-signature with consent and a one-time code.
+- Bank details are shown only after step-up authentication.
+- Every action is recorded in an audit log.
+
+---
+
+## 11. What's built (demo)
+
+Everything runs in the browser. There's no server, no real accounts and no data collection. A shared demo database in the browser's local storage connects the two portals, so a change in the staff tab shows up in the customer tab straight away.
+
+- **Homepage clone:** `https://iamarasinghe96.github.io/emh/`. The account icon (top right) now opens the client portal instead of Shopify's login.
+- **Customer portal:** `…/emh/portal/`.
+  - Sign in by email code (shown on screen in the demo), or pick a demo customer.
+  - New customers get a 6-step "Start your home" form.
+  - Existing customers get: journey tracker, things to do, approvals and uploads, estimate (accept or ask for changes), agreements (sign the NDWR and contract), payments (anti-fraud notice, bank details behind a code, "I've paid", receipts), variations, selections, documents, messages, aftercare and defects.
+- **Staff portal:** `…/emh/staff/`. Pick a staff member, or switch role from the top bar.
+
+**Suggested 5-minute walkthrough:**
+
+1. **Homepage → account icon → sign in as Sarah Mitchell.** She's at step 7 with a lock-up claim pending. Show the journey, photos and the AI update.
+2. **Sarah → Changes.** Approve variation V01 (split system) with a signature and code. The contract total updates.
+3. **Open the staff portal in a second tab as Raj (Accounts).** Issue the lock-up claim and watch it appear in Sarah's tab. Sarah taps "I've paid". Raj records the payment, the receipt is issued, he recognises revenue, and the Finance page updates.
+4. **Switch to Emma (Sales) → Tom Baker's job.** The contract is blocked until the finance approval is uploaded. As Tom, upload it and accept estimate v2. Emma issues the contract, Tom signs, and Olivia countersigns. The deposit then waits for the HBCF certificate.
+5. **Switch to Dan (PM).** Approve the AI-drafted weekly update, and complete practical completion with photos.
+6. **Settings.** Try setting the NSW deposit to 15%. It's rejected.
+
+"Reset demo data" (Settings, or the customer sign-in page) restores the starting state.
+
+---
+
+## 12. Questions to ask ECH
+
+**About the stages**
+
+1. Is the $10k NDWR credited against the contract price, or is it a separate fee? (This decides whether it's a separate service for revenue.)
+2. Who verifies that a stage is complete before it's billed: the PM, a certifier or the customer? Do you want photos or a certificate attached to every claim?
+3. How do footings line up with shipping? Do you start footings when the modules leave the factory, and what happens if the modules land before the footings are ready?
+4. Do you track any factory stages between "started" and "complete" (frame, linings, fit-out, quality check) that customers would want to see?
+5. What happens at "Landed in Australia" for Module Only? Does control and risk pass to the customer at the port?
+
+**About contracts and payments**
+
+6. Do Module Only contracts need a deposit cap or home warranty insurance, or does importing modules fall outside the Home Building Act? How will the NSW *Building (Approvals and Practitioners) Act 2026* change that?
+7. Victorian jobs: are you on the 5% deposit now, and are you preparing for the new regulations from about December 2026?
+8. Are third-party costs (soil test, survey, energy rating) billed at cost as the customer's agent, or with a margin as principal?
+9. How are variations billed: with the next stage claim, or on approval?
+
+**About accounting**
+
+10. How does your accountant recognise revenue today: by stage completion (over time), at handover, or when invoiced? Do you have an enforceable right to payment for factory work if a customer cancels? (This decides "over time" vs "point in time".)
+11. What accounting software do you use (Xero, MYOB)? Who does bank reconciliation?
+
+**About systems and people**
+
+12. What CRM and build-tracking tools do you use now, and what do you like and dislike about them?
+13. Which step generates the most calls or emails from customers today?
+14. Who would own the portal day to day, and who approves AI-drafted updates?
 
 ### Sources
 - NSW Government – [Contracts for residential building work](https://www.nsw.gov.au/housing-and-construction/building-or-renovating-a-home/preparing/contracts); [Protecting yourself in case of builder insolvency](https://www.nsw.gov.au/housing-and-construction/building-or-renovating-a-home/protecting-yourself-case-of-builder-insolvency); [Guide to providing home building contracts](https://www.nsw.gov.au/housing-and-construction/compliance-and-regulation/your-obligations-to-your-customers/guide-to-providing-home-building-contracts)
